@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Employee Information - Single Page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg: #f6fbf6;
+      --card: #fff;
+      --txt: #1f2d3d;
+      --muted: #6b7280;
+      --radius: 12px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Arial, sans-serif;line-height:1.4}
+    .container{width:90%;max-width:1200px;margin:0 auto}
+
+    /* Top header (full width) - Greensh header */
+    .topbar{background: linear-gradient(135deg, #10b981 0%, #34d399 100%);color:white;padding:18px 0}
+    .topbar .container{display:flex;align-items:center;justify-content:space-between}
+    .topbar h1{margin:0;font-size:28px;font-weight:700}
+    .person-preview{font-size:14px;opacity:.95}
+
+    /* Main two-column layout: left nav + right form */
+    .main-grid{display:grid;grid-template-columns: 280px 1fr;gap:24px;align-items:start;padding:20px 0}
+    .left-nav{position:sticky;top:10px;height:fit-content}
+    .left-nav ul{list-style:none;padding:0;margin:0}
+    .left-nav li{padding:8px 0;position:relative}
+    .left-nav a{color:inherit;text-decoration:none;display:flex;align-items:center}
+    .left-nav li:before{
+      content:'';
+      position:absolute;
+      left:0.5rem;
+      top:50%;
+      transform: translateY(-50%);
+      width:12px;height:12px;border-radius:50%;
+      background:#ccc;
+    }
+
+    /* Accent colors per section (dots on left) */
+    .t-biographical:before{ background:#10b981; }
+    .t-personal:before{ background:#34d399; }
+    .t-national-id:before{ background:#16a34a; }
+    .t-work-permit:before{ background:#0f9d58; }
+    .t-licences-passport:before{ background:#14b8a6; }
+    .t-contact-addresses:before{ background:#2dd4bf; }
+    .t-emergency:before{ background:#10b981; }
+    .t-payment:before{ background:#10b981; }
+
+    /* Active state highlight for the current section in view */
+    .left-nav li.active a{ font-weight:700; color:#0b5e3c; }
+    .left-nav li.active:before{ transform: translateY(-50%) scale(1.3); box-shadow:0 0 0 4px rgba(0,0,0,.04); }
+
+    /* Right side: card-like form sections with colored left border */
+    .right-form{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+    .section-card{ border-left: 6px solid transparent; background: #fff; padding: 14px 14px 10px 14px; border-radius: 10px; margin: 18px 0; }
+    .section-card h2{margin:6px 0 12px 0;font-size:16px;color:#374151;border-bottom:1px solid #eee;padding-bottom:6px}
+    .section-biographical{ --accent: #10b981; border-left-color: var(--accent); }
+    .section-personal{ --accent: #34d399; border-left-color: var(--accent); }
+    .section-national-id{ --accent: #16a34a; border-left-color: var(--accent); }
+    .section-work-permit{ --accent: #0f9d58; border-left-color: var(--accent); }
+    .section-licences-passport{ --accent: #14b8a6; border-left-color: var(--accent); }
+    .section-contact-addresses{ --accent: #2dd4bf; border-left-color: var(--accent); }
+    .section-emergency{ --accent: #10b981; border-left-color: var(--accent); }
+    .section-payment{ --accent: #10b981; border-left-color: var(--accent); }
+
+    .row{display:flex;flex-wrap:wrap;gap:14px}
+    .field{flex:1 1 260px;min-width:230px;display:flex;flex-direction:column;gap:6px}
+    .field.full{flex-basis:100%}
+    label{font-size:12px;font-weight:600;color:#374151}
+    input,select,textarea{padding:10px 12px;border:1px solid #d1d5db;border-radius:6px;background:white}
+    input:focus,select:focus{outline:2px solid #2563eb}
+    .error{color:#e11d48;font-size:11px;margin-top:2px;height:14px}
+    .actions{margin-top:14px;text-align:right}
+    .btn{background:#10b981;color:white;border:none;padding:12px 18px;border-radius:6px;cursor:pointer;font-weight:600}
+    .btn:hover{background:#0f9d58}
+    @media (max-width: 900px){
+      .main-grid{grid-template-columns:1fr}
+      .left-nav{order:2}
+      .right-form{order:1}
+    }
+  </style>
+</head>
+<body>
+  <!-- Top header with full width, greenish header -->
+  <header class="topbar" aria-label="Header">
+    <div class="container">
+      <h1>Employee Information</h1>
+      <div class="person-preview" id="displayName">New Employee</div>
+    </div>
+  </header>
+
+  <!-- Main content: left side (section names) + right side (form) -->
+  <main class="container main-grid" aria-label="Employee form layout">
+    <aside class="left-nav" aria-label="Sections">
+      <ul>
+        <li class="nav-item t-biographical"><a href="#biographical">Biographical Information</a></li>
+        <li class="nav-item t-personal"><a href="#personal">Personal Information</a></li>
+        <li class="nav-item t-national-id"><a href="#national-id">National ID</a></li>
+        <li class="nav-item t-work-permit"><a href="#work-permit">Work Permit</a></li>
+        <li class="nav-item t-licences-passport"><a href="#licences-passport">Licences & Passport</a></li>
+        <li class="nav-item t-contact-addresses"><a href="#contact-addresses">Contact & Addresses</a></li>
+        <li class="nav-item t-emergency"><a href="#emergency">Emergency Contact & Dependents</a></li>
+        <li class="nav-item t-payment"><a href="#payment">Payment information</a></li>
+      </ul>
+    </aside>
+
+    <section class="right-form" aria-label="Employee information form">
+      <form id="employeeForm" novalidate>
+        <!-- Biographical Information -->
+        <section id="biographical" class="section-card section-biographical" aria-labelledby="biographical-title">
+          <h2 id="biographical-title">Biographical Information</h2>
+          <div class="row">
+            <div class="field">
+              <label for="personId">Person Id</label>
+              <input id="personId" name="personId" type="text" required>
+              <span class="error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="dateOfBirth">Date Of Birth</label>
+              <input id="dateOfBirth" name="dateOfBirth" type="date" required>
+              <span class="error" aria-live="polite"></span>
+            </div>
+            <div class="field full">
+              <label for="countryOfBirth">Country of Birth</label>
+              <input id="countryOfBirth" name="countryOfBirth" type="text" required>
+              <span class="error" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="placeOfBirth">Place Of Birth</label>
+              <input id="placeOfBirth" name="placeOfBirth" type="text">
+            </div>
+            <div class="field">
+              <label for="dasId">DAS ID</label>
+              <input id="dasId" name="dasId" type="text">
+            </div>
+            <div class="field">
+              <label for="originalEmployeeId">Original Employee ID</label>
+              <input id="originalEmployeeId" name="originalEmployeeId" type="text">
+            </div>
+          </div>
+        </section>
+
+        <!-- Personal Information -->
+        <section id="personal" class="section-card section-personal" aria-labelledby="personal-title">
+          <h2 id="personal-title">Personal Information</h2>
+          <div class="row">
+            <div class="field">
+              <label for="effectiveAsOf">Effective as of</label>
+              <input id="effectiveAsOf" name="effectiveAsOf" type="date">
+            </div>
+            <div class="field">
+              <label for="salutation">Salutation</label>
+              <input id="salutation" name="salutation" type="text">
+            </div>
+            <div class="field">
+              <label for="initials">Initials</label>
+              <input id="initials" name="initials" type="text">
+            </div>
+            <div class="field">
+              <label for="firstNamePreferred">First Name (Preferred)</label>
+              <input id="firstNamePreferred" name="firstNamePreferred" type="text">
+            </div>
+            <div class="field">
+              <label for="firstNameLegal">First Name (Legal)</label>
+              <input id="firstNameLegal" name="firstNameLegal" type="text">
+            </div>
+            <div class="field">
+              <label for="middleNameLegal">Middle Name (Legal)</label>
+              <input id="middleNameLegal" name="middleNameLegal" type="text">
+            </div>
+            <div class="field">
+              <label for="prefixLastNameLegalNlD">Prefix Last Name (Legal) (NLD Only)</label>
+              <input id="prefixLastNameLegalNlD" name="prefixLastNameLegalNlD" type="text">
+            </div>
+            <div class="field">
+              <label for="lastNameLegal">Last Name (Legal)</label>
+              <input id="lastNameLegal" name="lastNameLegal" type="text">
+            </div>
+            <div class="field">
+              <label for="prefixBirthNameLegalNlD">Prefix Birth Name (Legal) (NLD Only)</label>
+              <input id="prefixBirthNameLegalNlD" name="prefixBirthNameLegalNlD" type="text">
+            </div>
+            <div class="field">
+              <label for="birthName">Birth Name</label>
+              <input id="birthName" name="birthName" type="text">
+            </div>
+            <div class="field">
+              <label for="maritalStatus">Marital Status</label>
+              <select id="maritalStatus" name="maritalStatus" aria-label="Marital Status">
+                <option value="">Select</option>
+                <option>Single</option>
+                <option>Married</option>
+                <option>Divorced</option>
+                <option>Widowed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="maritalStatusSince">Marital Status Since</label>
+              <input id="maritalStatusSince" name="maritalStatusSince" type="date">
+            </div>
+            <div class="field">
+              <label for="nationality">Nationality</label>
+              <input id="nationality" name="nationality" type="text">
+            </div>
+          </div>
+        </section>
+
+        <!-- National ID Information -->
+        <section id="national-id" class="section-card section-national-id" aria-labelledby="national-id-title">
+          <h2 id="national-id-title">National ID Information</h2>
+          <div class="row">
+            <div class="field">
+              <label for="panIndia">Permanent Account Number (PAN)</label>
+              <input id="panIndia" name="panIndia" type="text" placeholder="ABCDE1234F">
+            </div>
+            <div class="field">
+              <label for="aadharNumber">Aadhar Number</label>
+              <input id="aadharNumber" name="aadharNumber" type="text" placeholder="12 digits">
+            </div>
+          </div>
+        </section>
+
+        <!-- Work Permit -->
+        <section id="work-permit" class="section-card section-work-permit" aria-labelledby="work-permit-title">
+          <h2 id="work-permit-title">Work Permit</h2>
+          <div class="row">
+            <div class="field">
+              <label for="workPermitType">Permit Type</label>
+              <input id="workPermitType" name="workPermitType" type="text">
+            </div>
+            <div class="field">
+              <label for="permitNumber">Permit Number</label>
+              <input id="permitNumber" name="permitNumber" type="text">
+            </div>
+          </div>
+        </section>
+
+        <!-- Licences & Passport -->
+        <section id="licences-passport" class="section-card section-licences-passport" aria-labelledby="licences-passport-title">
+          <h2 id="licences-passport-title">Licences & Passport</h2>
+          <div class="row">
+            <div class="field">
+              <label for="passportNumber">Passport Number</label>
+              <input id="passportNumber" name="passportNumber" type="text">
+            </div>
+            <div class.class="field">
+              <label for="passportExpiry">Passport Expiry</label>
+              <input id="passportExpiry" name="passportExpiry" type="date">
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact & Addresses -->
+        <section id="contact-addresses" class="section-card section-contact-addresses" aria-labelledby="contact-addresses-title">
+          <h2 id="contact-addresses-title">Contact & Addresses</h2>
+          <div class="row">
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required>
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" required>
+            </div>
+          </div>
+        </section>
+
+        <!-- Emergency Contact & Dependents -->
+        <section id="emergency" class="section-card section-emergency" aria-labelledby="emergency-title">
+          <h2 id="emergency-title">Emergency Contact & Dependents</h2>
+          <div class="row">
+            <div class="field">
+              <label for="emergencyName">Emergency Contact Name</label>
+              <input id="emergencyName" name="emergencyName" type="text">
+            </div>
+            <div class="field">
+              <label for="emergencyPhone">Emergency Contact Phone</label>
+              <input id="emergencyPhone" name="emergencyPhone" type="tel">
+            </div>
+          </div>
+        </section>
+
+        <!-- Payment information -->
+        <section id="payment" class="section-card section-payment" aria-labelledby="payment-title">
+          <h2 id="payment-title">Payment information</h2>
+          <div class="row">
+            <div class="field">
+              <label for="bankName">Bank Name</label>
+              <input id="bankName" name="bankName" type="text">
+            </div>
+            <div class="field">
+              <label for="accountNumber">Account Number</label>
+              <input id="accountNumber" name="accountNumber" type="text">
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="button" id="validateBtn" class="btn">Add Employee</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Sidebar highlight: observe sections and highlight corresponding left-nav item
+    const sectionMap = [
+      { id: 'biographical', navClass: 't-biographical' },
+      { id: 'personal', navClass: 't-personal' },
+      { id: 'national-id', navClass: 't-national-id' },
+      { id: 'work-permit', navClass: 't-work-permit' },
+      { id: 'licences-passport', navClass: 't-licences-passport' },
+      { id: 'contact-addresses', navClass: 't-contact-addresses' },
+      { id: 'emergency', navClass: 't-emergency' },
+      { id: 'payment', navClass: 't-payment' }
+    ];
+
+    const observerOptions = { root: null, rootMargin: '0px', threshold: 0.35 };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          // remove active from all
+          sectionMap.forEach(s => {
+            const li = document.querySelector('.left-nav .' + s.navClass);
+            if (li) li.classList.remove('active');
+          });
+          // add active to current
+          const current = sectionMap.find(s => s.id === id);
+          if (current) {
+            const li = document.querySelector('.left-nav .' + current.navClass);
+            if (li) li.classList.add('active');
+          }
+        }
+      });
+    }, observerOptions);
+
+    sectionMap.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    });
+
+    // Basic validations on click
+    document.getElementById('validateBtn').addEventListener('click', function() {
+      const form = document.getElementById('employeeForm');
+      // Simple validation rules
+      const fields = [
+        {id:'personId', name:'Person Id', required:true},
+        {id:'dateOfBirth', name:'Date Of Birth', required:true},
+        {id:'countryOfBirth', name:'Country of Birth', required:true},
+        {id:'email', name:'Email', required:true},
+        {id:'phone', name:'Phone', required:true}
+      ];
+
+      let ok = true;
+
+      // Clear old errors
+      document.querySelectorAll('.error').forEach(e => e.textContent = '');
+
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        if (!el) return;
+        if (f.required && !el.value.trim()) {
+          showError(el, f.name + ' is required');
+          ok = false;
+        } else {
+          // Extra format checks
+          if (el.type === 'email' && el.value) {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) {
+              showError(el, 'Enter a valid email');
+              ok = false;
+            }
+          }
+          if (f.id === 'aadharNumber' && el.value) {
+            if (!/^\d{12}$/.test(el.value)) {
+              showError(el, 'Aadhar must be 12 digits');
+              ok = false;
+            }
+          }
+          if (f.id === 'panIndia' && el.value) {
+            if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(el.value)) {
+              showError(el, 'PAN format: 5 letters + 4 digits + 1 letter');
+              ok = false;
+            }
+          }
+        }
+      });
+
+      if (ok) {
+        alert('Employee added successfully');
+        // Optional: form.reset();
+      } else {
+        const firstError = document.querySelector('.error:not(:empty)');
+        if (firstError && firstError.previousElementSibling) {
+          firstError.previousElementSibling.focus();
+        }
+      }
+    });
+
+    function showError(input, message){
+      let err = input.parentElement.querySelector('.error');
+      if (!err) {
+        err = document.createElement('span');
+        err.className = 'error';
+        input.parentElement.appendChild(err);
+      }
+      err.textContent = message;
+    }
+
+    // Optional: update header preview (could be extended)
+    // Example: set displayName to entered First Name (Preferred) or a combined name later
+  </script>
+</body>
+</html>
